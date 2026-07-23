@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>飞书标签去重助手 - 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <h1>飞书标签去重助手</h1>
+    <p class="subtitle">从飞书或其他应用打开链接时，自动检测重复标签页并跳转到已有标签</p>
+
+    <div class="card">
+      <h2>基本设置</h2>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="enabled"> 启用去重功能
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="activateKeptTab"> 自动跳转到已有标签
+        </label>
+        <p class="hint">检测到重复时，自动激活（聚焦）已有的标签页</p>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="defaultTabBehavior"> 保持标签位置
+        </label>
+        <p class="hint">将保留的标签移动到被关闭标签的位置，模拟浏览器原生行为</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>匹配规则</h2>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="ignoreHashPart"> 忽略 URL 中的 #hash 部分
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="ignoreSearchPart"> 忽略 URL 中的查询参数 (? 之后)
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="ignorePathPart"> 仅比较域名（忽略路径）
+        </label>
+        <p class="hint">同一域名下的所有页面都视为重复</p>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="ignoreWww"> 忽略 www. 前缀
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="caseInsensitive"> 忽略大小写
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="keepTabWithHttps"> 优先保留 HTTPS 版本
+        </label>
+        <p class="hint">同时将 http 和 https 视为同一 URL</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>保留策略</h2>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="keepPinnedTab"> 优先保留固定（Pinned）的标签
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="prioritizeActiveWindow"> 优先保留当前窗口的标签
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>作用范围</h2>
+      <div class="form-group">
+        <label>
+          <input type="radio" name="scope" value="current" id="scopeCurrent">
+          仅在当前窗口内检测重复
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="radio" name="scope" value="all" id="scopeAll">
+          跨所有窗口检测重复
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>飞书/字节产品专属</h2>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="feishuSmartMatch"> 智能忽略飞书跟踪参数
+        </label>
+        <p class="hint">自动忽略 spm 等飞书跟踪参数，更准确地识别重复链接</p>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="feishuOnly"> 仅对飞书/字节产品链接生效
+        </label>
+        <p class="hint">只处理 feishu.cn、larksuite.com、doubao.com 等字节系域名的链接</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>白名单</h2>
+      <p class="hint">以下域名/URL 不会被去重，每行一个。支持通配符 *，用 /.../ 包裹表示正则表达式。</p>
+      <textarea id="whiteList" rows="8" placeholder="例如：
+https://docs.google.com/*
+*://github.com/*/issues
+/^(?!.*google\.com)/"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>角标显示</h2>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="showBadgeIfNoDuplicateTabs"> 无重复时也显示角标
+        </label>
+      </div>
+      <div class="form-group">
+        <label>有重复时角标颜色：</label>
+        <input type="color" id="badgeColorDuplicateTabs" value="#f22121">
+      </div>
+      <div class="form-group">
+        <label>无重复时角标颜色：</label>
+        <input type="color" id="badgeColorNoDuplicateTabs" value="#1e90ff">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="saveBtn">保存设置</button>
+      <button class="btn btn-secondary" id="resetBtn">恢复默认</button>
+    </div>
+
+    <div id="status" class="status"></div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

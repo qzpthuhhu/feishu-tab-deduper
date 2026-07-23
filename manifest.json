@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "飞书标签去重助手",
+  "version": "1.0.0",
+  "description": "从飞书或其他应用打开链接时，自动检测重复标签页并跳转到已有标签",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    },
+    "default_title": "飞书标签去重助手",
+    "default_popup": "popup/popup.html"
+  },
+  "permissions": [
+    "tabs",
+    "storage",
+    "contextMenus",
+    "webNavigation"
+  ],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "toggle-dedupe": {
+      "description": "开启/关闭去重功能"
+    },
+    "deduplicate-all": {
+      "description": "一键清理所有重复标签"
+    }
+  }
+}

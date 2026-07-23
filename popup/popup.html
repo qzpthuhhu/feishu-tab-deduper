@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">飞书标签去重助手</div>
+      <div class="toggle-wrap">
+        <label class="switch">
+          <input type="checkbox" id="enabledToggle" checked>
+          <span class="slider round"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-item">
+        <span class="stat-value" id="preventedCount">0</span>
+        <span class="stat-label">已阻止重复</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">快速操作</div>
+      <button class="btn btn-primary" id="deduplicateBtn">
+        清理当前窗口重复标签
+      </button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">匹配模式</div>
+      <div class="option-row">
+        <label>
+          <input type="checkbox" id="ignoreHash"> 忽略 URL 中的 #hash
+        </label>
+      </div>
+      <div class="option-row">
+        <label>
+          <input type="checkbox" id="ignoreSearch"> 忽略 URL 中的查询参数
+        </label>
+      </div>
+      <div class="option-row">
+        <label>
+          <input type="checkbox" id="ignoreWww"> 忽略 www. 前缀
+        </label>
+      </div>
+      <div class="option-row">
+        <label>
+          <input type="checkbox" id="caseInsensitive"> 忽略大小写
+        </label>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">作用范围</div>
+      <div class="option-row">
+        <label>
+          <input type="radio" name="scope" value="current" id="scopeCurrent">
+          当前窗口
+        </label>
+      </div>
+      <div class="option-row">
+        <label>
+          <input type="radio" name="scope" value="all" id="scopeAll">
+          所有窗口
+        </label>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">飞书专属</div>
+      <div class="option-row">
+        <label>
+          <input type="checkbox" id="feishuSmartMatch">
+          智能忽略飞书跟踪参数 (spm 等)
+        </label>
+      </div>
+      <div class="option-row">
+        <label>
+          <input type="checkbox" id="feishuOnly">
+          仅对飞书/字节产品链接生效
+        </label>
+      </div>
+    </div>
+
+    <div class="footer">
+      <button class="btn btn-link" id="openOptions">更多设置 →</button>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
