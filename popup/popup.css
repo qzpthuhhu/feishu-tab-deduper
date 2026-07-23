@@ -166,6 +166,16 @@ input:checked + .slider:before {
   background: #2860e0;
 }
 
+.btn-secondary {
+  background: #f5f7fa;
+  color: #444;
+  margin-top: 8px;
+}
+
+.btn-secondary:hover {
+  background: #e8ecf0;
+}
+
 .btn-link {
   background: none;
   color: #3370ff;

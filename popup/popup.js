@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const enabledToggle = document.getElementById('enabledToggle');
   const preventedCount = document.getElementById('preventedCount');
   const deduplicateBtn = document.getElementById('deduplicateBtn');
+  const sortTabsBtn = document.getElementById('sortTabsBtn');
   const openOptions = document.getElementById('openOptions');
 
   const ignoreHash = document.getElementById('ignoreHash');
@@ -35,6 +36,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   deduplicateBtn.addEventListener('click', async () => {
     await chrome.runtime.sendMessage({ action: 'deduplicateAll' });
+    window.close();
+  });
+
+  sortTabsBtn.addEventListener('click', async () => {
+    await chrome.runtime.sendMessage({ action: 'sortTabsByDomain' });
     window.close();
   });
 

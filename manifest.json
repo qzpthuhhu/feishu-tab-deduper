@@ -36,6 +36,9 @@
     },
     "deduplicate-all": {
       "description": "一键清理所有重复标签"
+    },
+    "sort-tabs-by-domain": {
+      "description": "整理标签页（按域名排序）"
     }
   }
 }

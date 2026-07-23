@@ -540,6 +540,11 @@ const setupContextMenus = () => {
       title: "清理当前窗口重复标签",
       contexts: ["action"]
     });
+    chrome.contextMenus.create({
+      id: "sort-tabs-by-domain",
+      title: "整理标签页（按域名排序）",
+      contexts: ["action"]
+    });
   });
 };
 
@@ -576,6 +581,89 @@ const deduplicateAll = async (windowId) => {
   await updateAllBadges();
 };
 
+const getDomain = (url) => {
+  if (!url || !isValidURL(url)) return "";
+  try {
+    const u = new URL(url);
+    let domain = u.hostname.toLowerCase();
+    if (domain.startsWith("www.")) {
+      domain = domain.slice(4);
+    }
+    return domain;
+  } catch {
+    return "";
+  }
+};
+
+const getSecondLevelDomain = (domain) => {
+  if (!domain) return "";
+  const parts = domain.split(".");
+  if (parts.length <= 2) return domain;
+  const tld = parts[parts.length - 1];
+  const sld = parts[parts.length - 2];
+  const commonTLDs = ["com", "org", "net", "io", "co", "cn", "com.cn", "net.cn", "org.cn", "gov.cn"];
+  if (commonTLDs.includes(tld) || commonTLDs.includes(`${sld}.${tld}`)) {
+    if (parts.length === 3 || `${sld}.${tld}` in commonTLDs) {
+      return `${sld}.${tld}`;
+    }
+    return `${parts[parts.length - 3]}.${sld}.${tld}`;
+  }
+  return `${sld}.${tld}`;
+};
+
+const sortTabsByDomain = async (windowId) => {
+  const tabs = await getTabs({ windowId, windowType: "normal" });
+  if (!tabs || tabs.length <= 1) return;
+
+  const domainGroups = new Map();
+  const pinnedTabs = [];
+  const blankTabs = [];
+  const otherTabs = [];
+
+  for (const tab of tabs) {
+    if (tab.pinned) {
+      pinnedTabs.push(tab);
+    } else if (isBlankURL(tab.url) || !isValidURL(tab.url)) {
+      blankTabs.push(tab);
+    } else {
+      otherTabs.push(tab);
+    }
+  }
+
+  for (const tab of otherTabs) {
+    const domain = getDomain(tab.url);
+    const sld = getSecondLevelDomain(domain);
+    if (!domainGroups.has(sld)) {
+      domainGroups.set(sld, []);
+    }
+    domainGroups.get(sld).push({ ...tab, domain });
+  }
+
+  const sortedGroups = Array.from(domainGroups.entries()).sort((a, b) => {
+    return a[0].localeCompare(b[0]);
+  });
+
+  const sortedTabs = [];
+  for (const [, group] of sortedGroups) {
+    group.sort((a, b) => {
+      return a.domain.localeCompare(b.domain) || a.url.localeCompare(b.url);
+    });
+    sortedTabs.push(...group);
+  }
+
+  const finalOrder = [...pinnedTabs, ...sortedTabs, ...blankTabs];
+
+  let newIndex = 0;
+  for (const tab of finalOrder) {
+    if (tab.index !== newIndex) {
+      try {
+        await moveTab(tab.id, { index: newIndex, windowId });
+      } catch {}
+    }
+    newIndex++;
+  }
+};
+
 const toggleDedupe = async () => {
   options.enabled = !options.enabled;
   await saveOptions({ enabled: options.enabled });
@@ -598,6 +686,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     (async () => {
       const win = await chrome.windows.getCurrent();
       await deduplicateAll(win.id);
+      sendResponse({ success: true });
+    })();
+    return true;
+  }
+  if (request.action === "sortTabsByDomain") {
+    (async () => {
+      const win = await chrome.windows.getCurrent();
+      await sortTabsByDomain(win.id);
       sendResponse({ success: true });
     })();
     return true;
@@ -635,6 +731,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     await toggleDedupe();
   } else if (info.menuItemId === "deduplicate-all") {
     await deduplicateAll(tab.windowId);
+  } else if (info.menuItemId === "sort-tabs-by-domain") {
+    await sortTabsByDomain(tab.windowId);
   }
 });
 
@@ -644,6 +742,9 @@ chrome.commands.onCommand.addListener(async (command) => {
   } else if (command === "deduplicate-all") {
     const win = await chrome.windows.getCurrent();
     await deduplicateAll(win.id);
+  } else if (command === "sort-tabs-by-domain") {
+    const win = await chrome.windows.getCurrent();
+    await sortTabsByDomain(win.id);
   }
 });
 
